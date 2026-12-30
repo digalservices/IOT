@@ -51,6 +51,11 @@ set it to the domain configured for this app, for example
 `https://hub.example.com` (no trailing slash). Coolify must route that domain
 to the app's port `8080`.
 
+Open the test page over HTTPS and enter the device key in **Device key for
+remote controls**, then select **Use key in this tab**. The key is kept only
+for that browser tab and sent with manual simulation/reset requests. Local
+controls on the hub computer continue to work without entering a key.
+
 The device key is printed in the container logs on startup. Share it only
 with the model sender.
 

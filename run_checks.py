@@ -165,6 +165,8 @@ def main():
         with urllib.request.urlopen(base + "/", timeout=5) as page:
             html = page.read().decode("utf-8")
         check("Test page opens and says SIMULATED DATA", "SIMULATED DATA" in html and "Master reset" in html)
+        check("Test page supports remote controls with the device key",
+              'id="controlKey"' in html and 'headers["x-device-key"]' in html)
     finally:
         proc.terminate()
         try:

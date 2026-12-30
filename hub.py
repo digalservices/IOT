@@ -579,6 +579,9 @@ PAGE = r"""<!DOCTYPE html>
   .facts b { color:var(--ink); font-weight:600; }
   .btns { display:flex; flex-wrap:wrap; gap:5px; }
   .btns button { padding:4px 7px; font-size:12px; }
+  .auth { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  .auth input { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; }
+  .auth-status { font-size:12px; color:var(--muted); }
   .small { font-size:12px; color:var(--muted); margin-top:6px; }
   h3 { font-size:15px; margin:26px 0 8px; }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line);
@@ -600,10 +603,17 @@ PAGE = r"""<!DOCTYPE html>
     <span id="conn" class="pill"><span class="dot"></span><span id="connText">Checking...</span></span>
     <button class="main" id="resetAll">Master reset (all machines to S0)</button>
   </div>
+  <div class="auth">
+    <label for="controlKey">Device key for remote controls:</label>
+    <input id="controlKey" type="password" autocomplete="off" aria-label="Device key for remote controls">
+    <button id="saveControlKey">Use key in this tab</button>
+    <button id="clearControlKey">Clear key</button>
+    <span class="auth-status" id="controlKeyStatus"></span>
+  </div>
   <div id="note"></div>
   <div class="grid" id="grid"></div>
   <p class="small">The S0 to S4 buttons are a <b>manual simulation</b>. They follow the same steps as a real
-  message from the model. Buttons work only on the Mac that runs this program.</p>
+  message from the model. Remote buttons require the device key; it is kept only in this browser tab.</p>
 
   <h3>Stage changes (latest first)</h3>
   <div class="wrap"><table><thead><tr><th>Time</th><th>Machine</th><th>From</th><th>To</th><th>Knob %</th><th>Came from</th></tr></thead>
@@ -615,13 +625,38 @@ PAGE = r"""<!DOCTYPE html>
 </main>
 <script>
 const STAGES = ["S0","S1","S2","S3","S4"];
+const CONTROL_KEY_STORAGE = "odiraControlKey";
 function el(tag, text, cls){ const e=document.createElement(tag); if(text!==undefined&&text!==null) e.textContent=text; if(cls) e.className=cls; return e; }
 function timeOnly(iso){ return iso ? iso.substring(11,19) : "-"; }
 function note(msg){ document.getElementById("note").textContent = msg || ""; }
 
+const controlKeyInput = document.getElementById("controlKey");
+const controlKeyStatus = document.getElementById("controlKeyStatus");
+controlKeyInput.value = sessionStorage.getItem(CONTROL_KEY_STORAGE) || "";
+controlKeyStatus.textContent = controlKeyInput.value ? "Key is set for this tab." : "Enter the key to use remote controls.";
+document.getElementById("saveControlKey").onclick = () => {
+  const key = controlKeyInput.value.trim();
+  if (!key) {
+    sessionStorage.removeItem(CONTROL_KEY_STORAGE);
+    controlKeyStatus.textContent = "Enter the device key.";
+    return;
+  }
+  sessionStorage.setItem(CONTROL_KEY_STORAGE, key);
+  controlKeyInput.value = key;
+  controlKeyStatus.textContent = "Key is set for this tab.";
+};
+document.getElementById("clearControlKey").onclick = () => {
+  sessionStorage.removeItem(CONTROL_KEY_STORAGE);
+  controlKeyInput.value = "";
+  controlKeyStatus.textContent = "Key cleared.";
+};
+
 async function post(path, body){
   try {
-    const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body||{})});
+    const headers = {"Content-Type":"application/json"};
+    const key = sessionStorage.getItem(CONTROL_KEY_STORAGE);
+    if (key) headers["x-device-key"] = key;
+    const r = await fetch(path, {method:"POST", headers:headers, body:JSON.stringify(body||{})});
     const j = await r.json().catch(()=>({}));
     note(r.ok ? "" : (j.error || ("Error " + r.status)));
   } catch(e){ note("Could not reach the hub."); }
