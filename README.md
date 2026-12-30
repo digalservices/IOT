@@ -37,6 +37,17 @@ Leave the Terminal window open. To stop the program, press **Control + C**.
 When it starts, the Terminal shows three things to give to Soumya:
 the address for messages, the address for reset, and the key.
 
+## Run in Coolify
+
+Deploy this repository as a Docker application. The included `Dockerfile`
+starts the hub on port **8080**. Set the application's exposed port to `8080`
+in Coolify, and add persistent storage mounted at **`/data`** so the device
+key and saved messages survive redeploys. The mounted directory must be
+writable by the container user (UID `10001`).
+
+The device key is printed in the container logs on startup. Share it only
+with the model sender.
+
 ## How to test without the model
 
 Keep `hub.py` running. Open a **second** Terminal window, go to the same folder, and try:
