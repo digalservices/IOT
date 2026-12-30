@@ -654,8 +654,11 @@ document.getElementById("clearControlKey").onclick = () => {
 async function post(path, body){
   try {
     const headers = {"Content-Type":"application/json"};
-    const key = sessionStorage.getItem(CONTROL_KEY_STORAGE);
-    if (key) headers["x-device-key"] = key;
+    const key = controlKeyInput.value.trim() || sessionStorage.getItem(CONTROL_KEY_STORAGE);
+    if (key) {
+      sessionStorage.setItem(CONTROL_KEY_STORAGE, key);
+      headers["x-device-key"] = key;
+    }
     const r = await fetch(path, {method:"POST", headers:headers, body:JSON.stringify(body||{})});
     const j = await r.json().catch(()=>({}));
     note(r.ok ? "" : (j.error || ("Error " + r.status)));
@@ -801,7 +804,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path in ("/api/v1/demo/simulate", "/api/v1/demo/reset"):
             if not (self._is_this_mac() or self._has_key()):
-                return self._send(403, {"ok": False, "error": "Buttons work only on the Mac that runs the hub."})
+                return self._send(403, {"ok": False, "error": "Remote controls need the current device key. Enter it in the test page and try again."})
             if err:
                 return self._send(400, {"ok": False, "error": err})
             if not isinstance(body, dict):
