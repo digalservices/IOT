@@ -807,19 +807,31 @@ def main():
         sys.exit(1)
     server.daemon_threads = True
 
-    ip = lan_address()
+    configured_public_url = os.environ.get("ODIRA_PUBLIC_URL", "").strip()
+    if configured_public_url:
+        public_url = configured_public_url.rstrip("/")
+        parsed_url = urlparse(public_url)
+        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+            parser.error("ODIRA_PUBLIC_URL must be an http:// or https:// URL")
+        page_line = " Live test page        : %s" % public_url
+    else:
+        ip = lan_address()
+        public_url = "http://%s:%d" % (ip, port)
+        page_line = " Test page on this Mac : http://localhost:%d" % port
+
     line = "=" * 66
     print(line)
     print(" ODIRA Demo Hub is running.   (SIMULATED demo data)")
     print(line)
-    print(" Test page on this Mac : http://localhost:%d" % port)
+    print(page_line)
     print("")
     print(" Give these to Soumya for the model:")
-    print("   Send messages to    : http://%s:%d/api/v1/demo/skid-event" % (ip, port))
-    print("   Check for reset at  : http://%s:%d/api/v1/demo/skid-state" % (ip, port))
+    print("   Send messages to    : %s/api/v1/demo/skid-event" % public_url)
+    print("   Check for reset at  : %s/api/v1/demo/skid-state" % public_url)
     print("   Key                 : %s" % config["device_key"])
     print("")
-    print(" The Mac and the model must be on the same Wi-Fi.")
+    if not configured_public_url:
+        print(" The Mac and the model must be on the same Wi-Fi.")
     print(" To stop: press Control + C")
     print(line)
 

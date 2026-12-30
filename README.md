@@ -45,6 +45,12 @@ in Coolify, and add persistent storage mounted at **`/data`** so the device
 key and saved messages survive redeploys. The mounted directory must be
 writable by the container user (UID `10001`).
 
+To show the public address in the startup logs instead of the container's
+internal IP, add the environment variable `ODIRA_PUBLIC_URL` in Coolify and
+set it to the domain configured for this app, for example
+`https://hub.example.com` (no trailing slash). Coolify must route that domain
+to the app's port `8080`.
+
 The device key is printed in the container logs on startup. Share it only
 with the model sender.
 
